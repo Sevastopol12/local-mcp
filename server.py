@@ -31,7 +31,7 @@ def main() -> None:
         transport="http",
         host=settings.server_host,
         port=settings.server_port,
-        middleware=cors_middleware(settings),
+        middleware=cors_middleware(),
     )
 
 
