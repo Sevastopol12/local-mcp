@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 
-from local_mcp.contracts import LocalMcpError
+from local_mcp.errors import LocalMcpError
 from local_mcp.tools.config_tools import discover_tools
 from local_mcp.tools.handlers import TaskTools
 
