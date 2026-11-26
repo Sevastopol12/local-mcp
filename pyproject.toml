@@ -7,7 +7,9 @@ authors = [
     { name = "Sevastopol12", email = "chkalov253@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "fastmcp>=4.2.6",
+]
 
 [project.scripts]
 local-mcp = "local_mcp:main"
