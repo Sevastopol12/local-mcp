@@ -17,3 +17,23 @@ class LocalMcpError(Exception):
 
 class ConfigurationError(LocalMcpError):
     code = "configuration_error"
+
+
+class TaskNotFoundError(LocalMcpError):
+    code = "task_not_found"
+
+
+class ReportNotFoundError(LocalMcpError):
+    code = "report_not_found"
+
+
+class ContextFileNotFoundError(LocalMcpError):
+    code = "context_file_not_found"
+
+
+class InvalidNameError(LocalMcpError):
+    code = "invalid_name"
+
+
+class InvalidPathError(LocalMcpError):
+    code = "invalid_path"
