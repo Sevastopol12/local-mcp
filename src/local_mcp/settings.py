@@ -9,7 +9,7 @@ from local_mcp.errors import ConfigurationError
 
 class Settings(BaseModel):
     server_host: str
-    server_port: str
+    server_port: int
 
     @classmethod
     def from_env(cls) -> Self:
