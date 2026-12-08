@@ -3,42 +3,17 @@ import os
 import re
 import secrets
 import string
-import tempfile
 from pathlib import Path
 
 from local_mcp.errors import (
     AmbiguousTaskIdError,
-    ContextFileNotFoundError,
     InvalidNameError,
-    InvalidPathError,
     InvalidTaskIdError,
     ReportNotFoundError,
     StorageError,
     TaskNotFoundError,
 )
-
-
-def write_text_atomic(path: Path, content: str) -> None:
-    try:
-        temporary = ""
-        file_descriptor, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-        try:
-            stream = os.fdopen(file_descriptor, "w", encoding="utf-8", newline="")
-        except BaseException:
-            os.close(file_descriptor)
-            raise
-        with stream:
-            stream.write(content)
-        os.replace(temporary, path)
-    except (OSError, UnicodeError) as exc:
-        raise StorageError(
-            "Could not write stored file",
-            details={"operation": "write", "path": str(path)},
-        ) from exc
-    finally:
-        if temporary:
-            with contextlib.suppress(FileNotFoundError):
-                os.unlink(temporary)
+from local_mcp.stores import write_text_atomic
 
 
 class MarkdownStore:
@@ -156,37 +131,4 @@ class MarkdownStore:
             raise StorageError(
                 "Could not list stored files",
                 details={"operation": "list", "path": str(self.directory)},
-            ) from exc
-
-
-class ContextStore:
-    def __init__(self, directory: Path):
-        self.directory = Path(directory)
-
-    def read(self, name: str | None = None) -> dict[str, str]:
-        try:
-            root = self.directory.resolve()
-            if not root.is_dir():
-                raise StorageError(
-                    "Context directory is missing or not a directory",
-                    details={"operation": "read", "path": str(root)},
-                )
-            if name is None:
-                return {
-                    path.name: path.read_text(encoding="utf-8")
-                    for path in sorted(root.glob("*.md"))
-                }
-            filename = name if name.lower().endswith(".md") else f"{name}.md"
-            candidate = (root / filename).resolve()
-            if not candidate.is_relative_to(root):
-                raise InvalidPathError(
-                    "Context name must be a file inside the context directory"
-                )
-            if not candidate.is_file():
-                raise ContextFileNotFoundError(f"Context file {filename} was not found")
-            return {candidate.name: candidate.read_text(encoding="utf-8")}
-        except (OSError, UnicodeError) as exc:
-            raise StorageError(
-                "Could not read context",
-                details={"operation": "read", "path": str(self.directory)},
             ) from exc
