@@ -1,23 +1,46 @@
-import os
+import logging
 from typing import Self
 
-from dotenv import load_dotenv
 from pydantic import BaseModel, ValidationError
 
 from local_mcp.errors import ConfigurationError
 
 
-class Settings(BaseModel):
-    server_host: str
-    server_port: int
+class ServerSettings(BaseModel):
+    server_host: str | None = None
+    server_port: int | None = None
+    exclude_patterns: tuple[str, ...] = ()
 
     @classmethod
     def from_env(cls) -> Self:
-        load_dotenv()
+        logger = logging.getLogger(__name__)
+        from json import dumps
+        from os import environ
+
+        def _parse_args(key: str, value: str):
+            if not value:
+                return None
+
+            from json import JSONDecodeError, loads
+
+            if value.startswith("["):
+                try:
+                    return loads(value)
+                except JSONDecodeError:
+                    logger.warning(
+                        dumps(
+                            ConfigurationError(
+                                f"Value could not be parsed {key}: [{value}]. Using default."
+                            ).to_payload(),
+                            indent=2,
+                        )
+                    )
+                    return object()
+            return value
+
         values = {
-            name: os.environ[name.upper()]
+            name: _parse_args(key=name, value=environ.get(name.upper(), ""))
             for name in cls.model_fields
-            if os.environ.get(name.upper(), "").strip()
         }
         try:
             return cls.model_validate(values)
