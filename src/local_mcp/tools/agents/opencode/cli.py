@@ -18,7 +18,7 @@ class Opencode(AgentBase):
         """Find and execute a method. Returns that method's output."""
         return await super().find_and_execute(method=method, **kwargs)
 
-    async def run_command(self, *args, json_output=False):
+    async def _run_command(self, *args, json_output=False):
         """
         Args:
             *args (str): Subcommand and arguments appended to `self.client`.
@@ -31,7 +31,7 @@ class Opencode(AgentBase):
                 - `warning` (str, optional): Error message if `json_output=True` and JSON decoding fails.
                 - `error_message` (str, optional): Decoded stderr output if non-empty.
         """
-        return await super().run_command(*args, json_output=json_output)
+        return await super()._run_command(*args, json_output=json_output)
 
     async def available_models(self):
         """
@@ -39,7 +39,7 @@ class Opencode(AgentBase):
             dict: Command output dictionary with keys `return_code` (int | None),
             `content` (str), and optionally `error_message` (str).
         """
-        return await self.run_command("models")
+        return await self._run_command("models")
 
     async def list_sessions(self):
         """
@@ -47,7 +47,7 @@ class Opencode(AgentBase):
             dict: Command output dictionary with keys `return_code` (int | None),
             `content` (Any | str), and optionally `warning` (str) and `error_message` (str).
         """
-        return await self.run_command(
+        return await self._run_command(
             "session", "list", "--format", "json", json_output=True
         )
 
@@ -86,7 +86,7 @@ class Opencode(AgentBase):
             selected_model = f"{model_id}#{reasoning_effort}"
         args = ["--model", selected_model]
         args.append(prompt)
-        return await self.run_command("run", *args)
+        return await self._run_command("run", *args)
 
     async def continue_session(self, session_id: str, prompt: str):
         """
@@ -98,7 +98,7 @@ class Opencode(AgentBase):
             dict: Command output dictionary with keys `return_code` (int | None),
                 `content` (str), and optionally `error_message` (str).
         """
-        return await self.run_command("--continue", session_id, prompt)
+        return await self._run_command("--continue", session_id, prompt)
 
     async def retrieve_session_data(self, session_id: str):
         """
@@ -109,7 +109,7 @@ class Opencode(AgentBase):
             dict: Command output dictionary with keys `return_code` (int | None),
                 `content` (str), and optionally `error_message` (str).
         """
-        return await self.run_command("export", session_id)
+        return await self._run_command("export", session_id)
 
     async def discard_session(self, session_id: str):
         """
@@ -120,4 +120,4 @@ class Opencode(AgentBase):
             dict: Command output dictionary with keys `return_code` (int | None),
                 `content` (str), and optionally `error_message` (str).
         """
-        return await self.run_command("delete", session_id)
+        return await self._run_command("delete", session_id)
