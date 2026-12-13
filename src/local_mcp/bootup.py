@@ -2,12 +2,14 @@ from pathlib import Path
 
 from local_mcp.errors import AgentConfigurationError, ConfigurationError, StorageError
 from local_mcp.stores import write_text_atomic
-from local_mcp.tools.agents import AgentRuntimeAdapter, discover_agents, inspect_agents
+from local_mcp.tools.agents import discover_agents, inspect_agents
+from local_mcp.tools.agents.adapter import AgentRuntimeAdapter
+from local_mcp.tools.agents.base import AgentBase
 from local_mcp.tools.agents.settings import AgentSettings
 
 
 def register_agents(context_path: Path, agents_info_path: Path) -> AgentRuntimeAdapter:
-    agents = {}
+    agents: dict[str, AgentBase] = {}
     for agent_class in discover_agents():
         name = agent_class.__doc__
         if not name:

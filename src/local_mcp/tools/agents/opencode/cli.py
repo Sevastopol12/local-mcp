@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import Field
 
@@ -14,11 +14,13 @@ class Opencode(AgentBase):
         self._cmd = agent_settings.agent_cmd
         self._sbx = agent_settings.agent_sbx
 
-    async def find_and_execute(self, method: str, **kwargs):
+    async def find_and_execute(self, method: str, **kwargs: Any) -> Any:
         """Find and execute a method. Returns that method's output."""
         return await super().find_and_execute(method=method, **kwargs)
 
-    async def run_command(self, *args, json_output=False):
+    async def run_command(
+        self, *args: str, json_output: bool = False
+    ) -> dict[str, Any]:
         """
         Args:
             *args (str): Subcommand and arguments appended to `self.client`.

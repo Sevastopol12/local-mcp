@@ -34,7 +34,7 @@ class AgentBase(ABC):
                 f"Method '{method}' is private and cannot be invoked dynamically."
             )
 
-        method_callable: Callable | None = getattr(self, method, None)
+        method_callable: Callable[..., Any] | None = getattr(self, method, None)
         if method_callable is None or not callable(method_callable):
             raise AttributeError(
                 f"No callable method named '{method}'. "

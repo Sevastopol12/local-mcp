@@ -4,16 +4,11 @@ import pkgutil
 from local_mcp.errors import ConfigurationError
 from local_mcp.tools.agents.base import AgentBase
 
-from .adapter import AgentRuntimeAdapter
-from .handler import AgentTools
 
-__all__ = ["AgentRuntimeAdapter", "AgentTools", "discover_agents", "inspect_agents"]
-
-
-def _get_all_subclasses(cls: type) -> set[type]:
+def _get_all_subclasses(cls: type[AgentBase]) -> set[type[AgentBase]]:
     from inspect import isabstract
 
-    subclasses = set()
+    subclasses: set[type[AgentBase]] = set()
     for subclass in cls.__subclasses__():
         if not isabstract(subclass):
             subclasses.add(subclass)
