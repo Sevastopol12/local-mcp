@@ -69,3 +69,7 @@ class AgentNotRegisteredError(LocalMcpError):
 
 class AgentLaunchError(LocalMcpError):
     code = "agent_launch_error"
+
+
+class GitInputError(LocalMcpError):
+    code = "git_input_error"

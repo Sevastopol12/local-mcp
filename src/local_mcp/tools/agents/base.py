@@ -43,7 +43,7 @@ class AgentBase(ABC):
 
         return await method_callable(**kwargs)
 
-    async def run_command(
+    async def _run_command(
         self,
         *args: str,
         json_output: bool = False,
