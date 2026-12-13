@@ -37,13 +37,15 @@ def discover_agents() -> list[type[AgentBase]]:
 def inspect_agents(agents: list[AgentBase]) -> dict[str, list[str]]:
     from inspect import getmembers, ismethod
 
-    available_agents = {agent.__doc__: [] for agent in agents}
+    available_agents: dict[str, list[str]] = {}
 
     for agent in agents:
+        agent_name = agent.__doc__ or type(agent).__name__
+        available_agents.setdefault(agent_name, [])
         for name, method in getmembers(agent, predicate=ismethod):
             if name == "__init__":
                 continue
 
-            available_agents[agent.__doc__].append(f"{name} - {method.__doc__}\n")
+            available_agents[agent_name].append(f"{name} - {method.__doc__}\n")
 
     return available_agents

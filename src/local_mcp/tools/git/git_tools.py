@@ -6,9 +6,9 @@ from local_mcp.tools.config_tools import describe_tool
 
 
 class GitTools:
-    def __init__(self, cwd: Path, exclude_patterns: tuple[str] | None = None):
+    def __init__(self, cwd: Path, exclude_patterns: tuple[str, ...] | None = None):
         self._cwd = cwd
-        self._exclude_patterns = exclude_patterns
+        self._exclude_patterns = exclude_patterns or ()
 
     @describe_tool("Retrieve repo diffs")
     async def retrieve_repo_diff(self, args: list[str] | None = None):

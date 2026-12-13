@@ -33,13 +33,17 @@ class Opencode(AgentBase):
         """
         return await super().run_command(*args, json_output=json_output)
 
-    async def available_models(self):
-        """
-        Returns:
-            dict: Command output dictionary with keys `return_code` (int | None),
-            `content` (str), and optionally `error_message` (str).
-        """
-        return await self.run_command("models")
+    async def available_models(self) -> list[str]:
+        """Return the model identifiers reported by the OpenCode CLI."""
+        result = await self.run_command("models")
+        if result["return_code"] != 0:
+            return []
+
+        content = result["content"]
+        if not isinstance(content, str):
+            return []
+
+        return [model.strip() for model in content.splitlines() if model.strip()]
 
     async def list_sessions(self):
         """
