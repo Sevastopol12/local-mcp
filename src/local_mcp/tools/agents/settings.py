@@ -50,9 +50,7 @@ class AgentSettings(BaseModel):
                     },
                 ) from exc
             return [
-                item
-                for item in cast(list[object], parsed)
-                if isinstance(item, str)
+                item for item in cast(list[object], parsed) if isinstance(item, str)
             ]
 
         agent = agent.strip()

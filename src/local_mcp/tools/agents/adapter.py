@@ -12,9 +12,7 @@ class AgentRuntimeAdapter:
     def find_agent(self, agent: str) -> AgentBase | None:
         return self._runtimes.get(agent, None)
 
-    async def route_request(
-        self, agent: str, method: str, **kwargs: Any
-    ) -> Any:
+    async def route_request(self, agent: str, method: str, **kwargs: Any) -> Any:
         if (agent_runtime := self.find_agent(agent)) is None:
             raise AgentNotRegisteredError(
                 f"CLI agent: {agent} not registered. Find available agents via retrieve_context, agents_info."
