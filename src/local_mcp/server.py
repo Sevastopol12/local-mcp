@@ -4,7 +4,7 @@ from local_mcp.bootup import register_agents
 from local_mcp.errors import ReportNotFoundError, TaskNotFoundError
 from local_mcp.settings import ServerSettings
 from local_mcp.stores import ContextStore, MarkdownStore
-from local_mcp.tools.agents import AgentTools
+from local_mcp.tools.agents.handler import AgentTools
 from local_mcp.tools.git import GitTools
 from local_mcp.tools.registry import register_tools
 from local_mcp.tools.tasks import TaskTools

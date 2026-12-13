@@ -1,0 +1,45 @@
+name: Build and Format checks
+
+on: push
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: |
+          uv sync --locked || {
+            echo "::error title=Install failed::If the log says the lockfile needs updating, run 'uv lock' and commit uv.lock."
+            exit 1
+          }
+
+      - name: Format check
+        run: |
+          uv run ruff format --diff . || {
+            echo "::error title=Format check failed::Run 'uv run ruff format .', then commit."
+            exit 1
+          }
+
+      - name: Lint
+        run: |
+          uv run ruff check --output-format=github . || {
+            echo "::error title=Lint failed::Run 'uv run ruff check --fix .', fix anything left by hand, then commit."
+            exit 1
+          }
+
+      - name: Type check
+        run: |
+          uv run pyright || {
+            echo "::error title=Type check failed::Run 'uv run pyright' on your computer and fix each file and line it lists."
+            exit 1
+          }
+
+      - name: Build
+        run: |
+          uv build || {
+            echo "::error title=Build failed::Run 'uv build' on your computer. Check pyproject.toml and the package folder under src/."
+            exit 1
+          }

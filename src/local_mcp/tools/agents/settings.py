@@ -13,13 +13,14 @@ class AgentSettings(BaseModel):
     @classmethod
     def from_env(cls, agent: str) -> Self:
         from os import environ
+        from typing import cast
 
         def _parse_cmd(key: str, value: str) -> list[str]:
             from json import JSONDecodeError, loads
 
             if value.startswith("["):
                 try:
-                    parsed = loads(value)
+                    parsed: object = loads(value)
                 except JSONDecodeError as exc:
                     raise AgentConfigurationError(
                         "Invalid agent configuration",
@@ -34,9 +35,10 @@ class AgentSettings(BaseModel):
             try:
                 if not isinstance(parsed, list):
                     raise TypeError("value is not a list")
-                if not parsed:
+                items = cast(list[object], parsed)
+                if not items:
                     raise ValueError("command list is empty")
-                if not all(isinstance(item, str) for item in parsed):
+                if not all(isinstance(item, str) for item in items):
                     raise ValueError("command list contains non-string items")
             except (TypeError, ValueError) as exc:
                 raise AgentConfigurationError(
@@ -47,7 +49,9 @@ class AgentSettings(BaseModel):
                         "reason": str(exc),
                     },
                 ) from exc
-            return parsed
+            return [
+                item for item in cast(list[object], parsed) if isinstance(item, str)
+            ]
 
         agent = agent.strip()
         try:

@@ -7,8 +7,8 @@ from local_mcp.errors import StorageError
 
 
 def write_text_atomic(path: Path, content: str) -> None:
+    temporary = ""
     try:
-        temporary = ""
         file_descriptor, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
         try:
             stream = os.fdopen(file_descriptor, "w", encoding="utf-8", newline="")

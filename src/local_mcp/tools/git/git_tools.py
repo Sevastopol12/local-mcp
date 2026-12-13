@@ -8,9 +8,9 @@ from local_mcp.tools.config_tools import describe_tool
 
 
 class GitTools:
-    def __init__(self, cwd: Path, exclude_patterns: tuple[str] | None = None):
+    def __init__(self, cwd: Path, exclude_patterns: tuple[str, ...] | None = None):
         self._cwd = cwd
-        self._exclude_patterns = exclude_patterns
+        self._exclude_patterns = exclude_patterns or ()
 
     async def _run_command(self, cmd: list[str]):
         process = await create_subprocess_exec(
@@ -80,7 +80,7 @@ class GitTools:
             cmd.append(f"--grep={search_message}")
 
         if search_code_changes is not None:
-            flag = {"string": "-S", "regex": "-G"}[code_search_mode]
+            flag = "-S" if code_search_mode == "string" else "-G"
             cmd.append(f"{flag}{search_code_changes}")
 
         if filter_by_date is not None:

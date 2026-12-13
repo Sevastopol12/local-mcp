@@ -1,3 +1,5 @@
+from typing import Any
+
 from local_mcp.errors import AgentInputError
 from local_mcp.stores import MarkdownStore
 from local_mcp.tools.config_tools import describe_tool
@@ -18,7 +20,7 @@ class AgentTools:
         task_id: str | None = None,
         model_id: str | None = None,
         reasoning_effort: str | None = None,
-    ):
+    ) -> Any:
         from asyncio import to_thread
 
         if not prompt and not task_id:
@@ -43,5 +45,5 @@ class AgentTools:
         )
 
     @describe_tool("Get agent's available models")
-    async def available_models(self, agent: str):
+    async def available_models(self, agent: str) -> Any:
         return await self._adapter.route_request(agent=agent, method="available_models")

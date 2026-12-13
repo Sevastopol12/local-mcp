@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import Field
 
@@ -14,11 +14,13 @@ class Codex(AgentBase):
         self._cmd = agent_settings.agent_cmd
         self._sbx = agent_settings.agent_sbx
 
-    async def find_and_execute(self, method: str, **kwargs):
+    async def find_and_execute(self, method: str, **kwargs: Any) -> Any:
         """Find and execute a method. Returns that method's output."""
         return await super().find_and_execute(method=method, **kwargs)
 
-    async def _run_command(self, *args, json_output=False):
+    async def _run_command(
+        self, *args: str, json_output: bool = False
+    ) -> dict[str, Any]:
         """
         Args:
             *args (str): Subcommand and arguments appended to `self.client`.
@@ -33,12 +35,8 @@ class Codex(AgentBase):
         """
         return await super()._run_command(*args, json_output=json_output)
 
-    async def available_models(self):
-        """
-        Returns:
-            str: Comma-separated names of the available free-plan models.
-        """
-        return "gpt-6-luna, gpt-5.6-luna"
+    async def available_models(self) -> list[str]:
+        return ["gpt-6-luna", "gpt-5.6-luna"]
 
     async def create_session(
         self,
