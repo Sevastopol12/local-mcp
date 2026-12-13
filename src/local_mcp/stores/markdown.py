@@ -13,7 +13,7 @@ from local_mcp.errors import (
     StorageError,
     TaskNotFoundError,
 )
-from local_mcp.stores import write_text_atomic
+from local_mcp.stores.utils import write_text_atomic
 
 
 class MarkdownStore:
